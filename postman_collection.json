@@ -1,0 +1,128 @@
+{
+  "info": {
+    "name": "Financial Withdrawal System API",
+    "description": "API collection for the wallet and withdrawal financial system.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "System Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Checks the health of the Express API, MongoDB connection, and Redis connection."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Wallet",
+      "item": [
+        {
+          "name": "Get Wallet Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}",
+                "type": "text",
+                "description": "User identifier for fake authentication"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/wallet",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "wallet"]
+            },
+            "description": "Retrieves the user's wallet balance in minor units (cents/paisa)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Withdrawals",
+      "item": [
+        {
+          "name": "Create Withdrawal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData && jsonData.data && jsonData.data.withdrawalId) {",
+                  "    pm.environment.set(\"withdrawalId\", jsonData.data.withdrawalId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "type": "text",
+                "description": "Unique key to prevent duplicate processing"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000,\n  \"destination\": \"bank_account_123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/withdrawals",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "withdrawals"]
+            },
+            "description": "Initiates a new financial withdrawal asynchronously."
+          },
+          "response": []
+        },
+        {
+          "name": "Check Withdrawal Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{userId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/withdrawals/{{withdrawalId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "withdrawals", "{{withdrawalId}}"]
+            },
+            "description": "Gets the current status (PENDING, PROCESSING, SUCCESS, FAILED) of a specific withdrawal."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
